@@ -27,7 +27,7 @@ export const profile = {
   role: "Gestion des organisations · Web design",
   location: "Libreville, Gabon",
   photo: "/ABOU.jpeg",
-  headline: "Des interfaces qui se lisent comme un livre.",
+  headline: "Projets choisis, reliés comme un livre.",
   about:
     "Formé au management des organisations à l'ESSIG-USIA, je conçois des plateformes web pour le tourisme, la formation, les médias et le monde associatif au Gabon : du cadrage du projet à la maquette Figma, jusqu'à la mise en ligne.",
   disciplines: "Gestion de projet · Web design · Figma",

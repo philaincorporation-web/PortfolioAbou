@@ -220,47 +220,94 @@ function art(ctx: CanvasRenderingContext2D, w: number, h: number, p: Project, i:
 
 function drawCover(ctx: CanvasRenderingContext2D, w: number, h: number) {
   const f = readFonts();
-  ctx.fillStyle = "#101010";
+  // grey board with fibre grain
+  ctx.fillStyle = "#A9A59C";
   ctx.fillRect(0, 0, w, h);
-  // linen grain
   const r = rng(7);
-  for (let k = 0; k < 9000; k++) {
-    ctx.fillStyle = r() > 0.5 ? "rgba(255,255,255,0.025)" : "rgba(0,0,0,0.18)";
-    ctx.fillRect(r() * w, r() * h, 1 + r() * 2, 1);
+  for (let k = 0; k < 16000; k++) {
+    ctx.fillStyle = r() > 0.5 ? "rgba(255,255,255,0.07)" : "rgba(60,55,45,0.08)";
+    ctx.fillRect(r() * w, r() * h, 1 + r() * 3, 1);
   }
-  // spine hinge groove
-  ctx.fillStyle = "rgba(0,0,0,0.5)";
-  ctx.fillRect(56, 0, 4, h);
-  ctx.fillStyle = "rgba(255,255,255,0.04)";
-  ctx.fillRect(61, 0, 2, h);
+  // black cloth spine wrapping onto the cover
+  const sw = 96;
+  ctx.fillStyle = "#0e0f10";
+  ctx.fillRect(0, 0, sw, h);
+  ctx.fillStyle = "rgba(255,255,255,0.05)";
+  for (let y = 0; y < h; y += 3) ctx.fillRect(0, y, sw, 1);
+  ctx.fillStyle = "rgba(0,0,0,0.25)";
+  ctx.fillRect(sw, 0, 6, h);
 
+  const ink = "#111315";
   ctx.textBaseline = "alphabetic";
-  ctx.fillStyle = "#8a877f";
-  ctx.font = `500 20px ${f.mono}`;
-  ctx.fillText("PORTFOLIO — 2020/2026", 150, 140);
+  // logo mark + name
+  const lx = sw + 90;
+  ctx.fillStyle = ink;
+  ctx.beginPath();
+  ctx.arc(lx, 128, 17, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#A9A59C";
+  ctx.beginPath();
+  ctx.moveTo(lx - 6, 136);
+  ctx.lineTo(lx + 8, 118);
+  ctx.lineTo(lx + 2, 136);
+  ctx.fill();
+  ctx.fillStyle = ink;
+  ctx.font = `500 40px ${f.sans}`;
+  ctx.fillText(profile.name.toLowerCase(), lx + 30, 142);
   ctx.textAlign = "right";
-  ctx.fillText(`VOL. ${pad(projects.length)} CAS`, w - 110, 140);
+  ctx.font = `500 18px ${f.mono}`;
+  ctx.fillText(`VOL. ${pad(projects.length)}`, w - 110, 134);
   ctx.textAlign = "left";
 
-  // foil-stamped title
-  fitFont(ctx, profile.name, 600, 220, f.display, w - 280);
-  ctx.fillStyle = "rgba(0,0,0,0.6)";
-  ctx.fillText(profile.name, 148, h / 2 + 92);
-  ctx.fillStyle = "#ECE9E2";
-  ctx.fillText(profile.name, 146, h / 2 + 88);
+  // north arrow / compass
+  const cx = lx + 10;
+  const cy = h - 140;
+  ctx.strokeStyle = ink;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.arc(cx, cy, 30, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(cx, cy - 44);
+  ctx.lineTo(cx, cy + 30);
+  ctx.stroke();
+  ctx.font = `500 16px ${f.mono}`;
+  ctx.fillText("N", cx + 10, cy - 34);
 
-  ctx.font = `400 34px ${f.sans}`;
-  ctx.fillStyle = "#b9b5ac";
-  ctx.fillText(profile.role, 150, h / 2 + 160);
-
-  ctx.fillStyle = "#3a3936";
-  ctx.fillRect(150, h - 160, w - 260, 1);
-  ctx.fillStyle = "#8a877f";
-  ctx.font = `500 20px ${f.mono}`;
-  ctx.fillText(profile.location.toUpperCase(), 150, h - 110);
-  ctx.textAlign = "right";
-  ctx.fillText("OUVRIR →", w - 110, h - 110);
-  ctx.textAlign = "left";
+  // architect's title block
+  const rows: [string, string][] = [
+    ["PROJET", "PROJETS CHOISIS"],
+    ["AUTEUR", profile.name.toUpperCase()],
+    ["LIEU", profile.location.toUpperCase()],
+    ["FEUILLE", `01 / ${pad(projects.length + 4)}`],
+  ];
+  const tw = 560;
+  const rh = 44;
+  const tx = w - 110 - tw;
+  const ty = h - 110 - rows.length * rh;
+  ctx.strokeStyle = ink;
+  ctx.lineWidth = 2;
+  ctx.strokeRect(tx, ty, tw, rows.length * rh);
+  ctx.lineWidth = 1;
+  rows.forEach(([k, v], i) => {
+    const y = ty + i * rh;
+    if (i) {
+      ctx.beginPath();
+      ctx.moveTo(tx, y);
+      ctx.lineTo(tx + tw, y);
+      ctx.stroke();
+    }
+    ctx.font = `500 15px ${f.mono}`;
+    ctx.fillStyle = "#3b3c3c";
+    ctx.fillText(k, tx + 14, y + 28);
+    ctx.fillStyle = ink;
+    ctx.font = `600 17px ${f.mono}`;
+    ctx.fillText(v, tx + 160, y + 28);
+  });
+  ctx.beginPath();
+  ctx.moveTo(tx + 146, ty);
+  ctx.lineTo(tx + 146, ty + rows.length * rh);
+  ctx.stroke();
 }
 
 function drawAbout(ctx: CanvasRenderingContext2D, w: number, h: number, page: Page) {

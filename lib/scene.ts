@@ -1,4 +1,17 @@
 import * as THREE from "three";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import {
+  MAT,
+  SKY,
+  makeClutchPencil,
+  makeDesk,
+  makeMat,
+  makeMug,
+  makeRule,
+  makeSetSquare,
+  makeStudyModel,
+  makeTracingRoll,
+} from "./props";
 import { createPages, type Page } from "./pages";
 
 // Book dimensions (world units, 1 ≈ 15 cm)
@@ -92,211 +105,6 @@ function deform(g: THREE.BufferGeometry, theta: number, bend: number, baseY: num
   g.computeBoundingSphere();
 }
 
-function canvasTexture(w: number, h: number, draw: (c: CanvasRenderingContext2D) => void) {
-  const c = document.createElement("canvas");
-  c.width = w;
-  c.height = h;
-  draw(c.getContext("2d")!);
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  return t;
-}
-
-function woodTexture() {
-  const t = canvasTexture(2048, 1024, (ctx) => {
-    ctx.fillStyle = "#0c0a09";
-    ctx.fillRect(0, 0, 2048, 1024);
-    let s = 42;
-    const r = () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646;
-    for (let k = 0; k < 520; k++) {
-      const y0 = r() * 1024;
-      const amp = 2 + r() * 10;
-      const freq = 0.002 + r() * 0.004;
-      const ph = r() * 10;
-      const light = r() > 0.6;
-      ctx.strokeStyle = light
-        ? `rgba(70,52,38,${0.05 + r() * 0.12})`
-        : `rgba(0,0,0,${0.15 + r() * 0.3})`;
-      ctx.lineWidth = 0.6 + r() * 2.4;
-      ctx.beginPath();
-      for (let x = 0; x <= 2048; x += 16) {
-        const y = y0 + Math.sin(x * freq + ph) * amp + Math.sin(x * freq * 3.1 + ph) * amp * 0.3;
-        if (x === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      }
-      ctx.stroke();
-    }
-  });
-  t.wrapS = t.wrapT = THREE.RepeatWrapping;
-  t.repeat.set(2, 2);
-  return t;
-}
-
-function latteTexture() {
-  return canvasTexture(512, 512, (ctx) => {
-    const g = ctx.createRadialGradient(256, 256, 40, 256, 256, 256);
-    g.addColorStop(0, "#8a5a36");
-    g.addColorStop(0.7, "#6b4126");
-    g.addColorStop(1, "#3b2214");
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, 512, 512);
-    ctx.filter = "blur(6px)";
-    ctx.fillStyle = "rgba(246,236,220,0.95)";
-    // heart
-    ctx.beginPath();
-    ctx.moveTo(256, 380);
-    ctx.bezierCurveTo(120, 300, 120, 160, 210, 160);
-    ctx.bezierCurveTo(240, 160, 256, 190, 256, 210);
-    ctx.bezierCurveTo(256, 190, 272, 160, 302, 160);
-    ctx.bezierCurveTo(392, 160, 392, 300, 256, 380);
-    ctx.fill();
-    ctx.filter = "blur(3px)";
-    ctx.fillStyle = "rgba(120,78,48,0.9)";
-    ctx.beginPath();
-    ctx.ellipse(256, 240, 40, 22, 0, 0, Math.PI * 2);
-    ctx.fill();
-  });
-}
-
-// ─── props ────────────────────────────────────────────────────
-
-function makeCoffee() {
-  const g = new THREE.Group();
-  const ceramic = new THREE.MeshPhysicalMaterial({
-    color: "#f3f2ee",
-    roughness: 0.18,
-    clearcoat: 0.8,
-    clearcoatRoughness: 0.1,
-    side: THREE.DoubleSide,
-  });
-  const v = (x: number, y: number) => new THREE.Vector2(x, y);
-  const saucer = new THREE.Mesh(
-    new THREE.LatheGeometry(
-      [v(0, 0), v(0.12, 0), v(0.125, 0.006), v(0.2, 0.012), v(0.25, 0.03), v(0.258, 0.035), v(0.25, 0.037), v(0.2, 0.021), v(0.12, 0.017), v(0, 0.017)],
-      64,
-    ),
-    ceramic,
-  );
-  const cup = new THREE.Mesh(
-    new THREE.LatheGeometry(
-      [v(0, 0), v(0.06, 0), v(0.066, 0.006), v(0.082, 0.03), v(0.11, 0.09), v(0.134, 0.15), v(0.14, 0.172), v(0.133, 0.174), v(0.127, 0.155), v(0.104, 0.095), v(0.076, 0.04), v(0, 0.03)],
-      64,
-    ),
-    ceramic,
-  );
-  cup.position.y = 0.017;
-  const coffee = new THREE.Mesh(
-    new THREE.CircleGeometry(0.128, 48),
-    new THREE.MeshPhysicalMaterial({ map: latteTexture(), roughness: 0.55, clearcoat: 0.3 }),
-  );
-  coffee.rotation.x = -Math.PI / 2;
-  coffee.position.y = 0.017 + 0.152;
-  const handle = new THREE.Mesh(new THREE.TorusGeometry(0.045, 0.012, 14, 28, Math.PI * 1.15), ceramic);
-  handle.rotation.z = -Math.PI * 0.575;
-  handle.position.set(0.148, 0.017 + 0.105, 0);
-  [saucer, cup, handle].forEach((m) => {
-    m.castShadow = true;
-    m.receiveShadow = true;
-  });
-  g.add(saucer, cup, coffee, handle);
-  return g;
-}
-
-function makeSucculent() {
-  const g = new THREE.Group();
-  const pot = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.115, 0.095, 0.16, 48),
-    new THREE.MeshStandardMaterial({ color: "#2e2c2a", roughness: 0.92 }),
-  );
-  pot.position.y = 0.08;
-  pot.castShadow = pot.receiveShadow = true;
-  const soil = new THREE.Mesh(
-    new THREE.CircleGeometry(0.105, 32),
-    new THREE.MeshStandardMaterial({ color: "#17120e", roughness: 1 }),
-  );
-  soil.rotation.x = -Math.PI / 2;
-  soil.position.y = 0.152;
-  g.add(pot, soil);
-
-  const leafGeo = new THREE.SphereGeometry(1, 18, 12);
-  leafGeo.scale(0.032, 0.013, 0.085);
-  leafGeo.translate(0, 0, 0.07);
-  const rings = [
-    { n: 12, tilt: 0.22, s: 1, c: "#6f8768" },
-    { n: 10, tilt: 0.55, s: 0.82, c: "#7f9a78" },
-    { n: 7, tilt: 0.9, s: 0.62, c: "#93ad8b" },
-    { n: 5, tilt: 1.2, s: 0.42, c: "#a9c09f" },
-  ];
-  rings.forEach((ring, ri) => {
-    const mat = new THREE.MeshStandardMaterial({ color: ring.c, roughness: 0.55 });
-    for (let k = 0; k < ring.n; k++) {
-      const m = new THREE.Mesh(leafGeo, mat);
-      m.rotation.set(-ring.tilt, (k / ring.n) * Math.PI * 2 + ri * 0.4, 0, "YXZ");
-      m.scale.setScalar(ring.s);
-      m.position.y = 0.155 + ri * 0.008;
-      m.castShadow = true;
-      g.add(m);
-    }
-  });
-  return g;
-}
-
-function makePencil() {
-  const g = new THREE.Group();
-  const body = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.016, 0.016, 0.9, 6),
-    new THREE.MeshStandardMaterial({ color: "#141414", roughness: 0.45 }),
-  );
-  const wood = new THREE.Mesh(
-    new THREE.ConeGeometry(0.016, 0.075, 6),
-    new THREE.MeshStandardMaterial({ color: "#cfa57a", roughness: 0.8 }),
-  );
-  wood.position.y = 0.45 + 0.0375;
-  const lead = new THREE.Mesh(
-    new THREE.ConeGeometry(0.0055, 0.026, 12),
-    new THREE.MeshStandardMaterial({ color: "#2a2a2a", roughness: 0.3, metalness: 0.4 }),
-  );
-  lead.position.y = 0.45 + 0.075 - 0.013;
-  const ferrule = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.017, 0.017, 0.05, 20),
-    new THREE.MeshStandardMaterial({ color: "#b9a77a", roughness: 0.3, metalness: 1 }),
-  );
-  ferrule.position.y = -0.475;
-  const eraser = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.016, 0.016, 0.04, 20),
-    new THREE.MeshStandardMaterial({ color: "#d8d4cc", roughness: 0.9 }),
-  );
-  eraser.position.y = -0.52;
-  [body, wood, lead, ferrule, eraser].forEach((m) => {
-    m.castShadow = true;
-    g.add(m);
-  });
-  g.rotation.z = Math.PI / 2;
-  const holder = new THREE.Group();
-  holder.add(g);
-  holder.position.y = 0.0145;
-  return holder;
-}
-
-function makeCards(cardPage: Page) {
-  const g = new THREE.Group();
-  const edge = new THREE.MeshStandardMaterial({ color: "#e9e7e1", roughness: 0.8 });
-  const top = new THREE.MeshStandardMaterial({ map: cardPage.texture, roughness: 0.75 });
-  for (let k = 0; k < 6; k++) {
-    const last = k === 5;
-    const m = new THREE.Mesh(
-      new THREE.BoxGeometry(0.55, 0.0045, 0.34),
-      last ? [edge, edge, top, edge, edge, edge] : edge,
-    );
-    m.position.set((Math.random() - 0.5) * 0.012, 0.00225 + k * 0.0046, (Math.random() - 0.5) * 0.012);
-    m.rotation.y = (Math.random() - 0.5) * 0.06;
-    m.castShadow = true;
-    m.receiveShadow = true;
-    g.add(m);
-  }
-  return g;
-}
-
 // ─── main scene ───────────────────────────────────────────────
 
 export function createScene(container: HTMLElement, opts: SceneOptions = {}): SceneAPI {
@@ -304,64 +112,50 @@ export function createScene(container: HTMLElement, opts: SceneOptions = {}): Sc
   const phone = Math.min(window.innerWidth, window.innerHeight) < 600;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, phone ? 1.5 : 2));
   renderer.setSize(container.clientWidth, container.clientHeight);
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  renderer.toneMapping = THREE.NeutralToneMapping;
+  renderer.toneMappingExposure = 1.0;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   container.appendChild(renderer.domElement);
   renderer.domElement.style.touchAction = "none";
   const canvas = renderer.domElement;
 
+  // « Skylit »: pale drafting table under soft daylight
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color("#000000");
-  const fog = new THREE.Fog("#000000", 5, 11);
+  scene.background = new THREE.Color(SKY.bg);
+  const fog = new THREE.Fog(SKY.bg, 5, 11);
   scene.fog = fog;
 
   const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 60);
 
-  // Environment: black room with a single warm lamp panel (lacquer reflections)
   const pmrem = new THREE.PMREMGenerator(renderer);
-  const envScene = new THREE.Scene();
-  envScene.background = new THREE.Color("#000000");
-  const panel = new THREE.Mesh(
-    new THREE.PlaneGeometry(1.6, 0.8),
-    new THREE.MeshBasicMaterial({ color: new THREE.Color(1.0, 0.72, 0.42).multiplyScalar(2.2), side: THREE.DoubleSide }),
-  );
-  panel.position.set(0.8, 4, -1.6);
-  panel.lookAt(0, 0, 0);
-  envScene.add(panel);
-  const envRT = pmrem.fromScene(envScene, 0.02);
+  const envRT = pmrem.fromScene(new RoomEnvironment(), 0.04);
   scene.environment = envRT.texture;
+  scene.environmentIntensity = 0.3;
 
-  // Lights
-  const lamp = new THREE.SpotLight("#ffd29a", 80, 14, 0.52, 0.85, 2);
-  lamp.position.set(0.9, 4.3, -1.5);
-  lamp.target.position.set(0, 0, 0.15);
-  lamp.castShadow = true;
-  lamp.shadow.mapSize.set(2048, 2048);
-  lamp.shadow.camera.near = 1.5;
-  lamp.shadow.camera.far = 9;
-  lamp.shadow.bias = -0.0002;
-  lamp.shadow.normalBias = 0.012;
-  scene.add(lamp, lamp.target);
-  scene.add(new THREE.HemisphereLight("#3b342e", "#000000", 0.18));
-  const rim = new THREE.DirectionalLight("#8fa0c0", 0.12);
-  rim.position.set(-4, 2, -3);
-  scene.add(rim);
+  // Lights: bright sky + one soft sun from above
+  scene.add(new THREE.HemisphereLight("#eef1f4", "#8d8f8b", 0.85));
+  const sun = new THREE.DirectionalLight("#ffffff", 1.15);
+  sun.position.set(-1.6, 6, 2.2);
+  sun.target.position.set(0, 0, 0);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.camera.left = -4.5;
+  sun.shadow.camera.right = 4.5;
+  sun.shadow.camera.top = 3.5;
+  sun.shadow.camera.bottom = -3.5;
+  sun.shadow.camera.near = 1;
+  sun.shadow.camera.far = 14;
+  sun.shadow.bias = -0.0003;
+  sun.shadow.normalBias = 0.01;
+  sun.shadow.radius = 6;
+  scene.add(sun, sun.target);
 
-  // Desk
-  const desk = new THREE.Mesh(
-    new THREE.PlaneGeometry(16, 10),
-    new THREE.MeshPhysicalMaterial({
-      map: woodTexture(),
-      roughness: 0.42,
-      clearcoat: 1,
-      clearcoatRoughness: 0.16,
-    }),
-  );
-  desk.rotation.x = -Math.PI / 2;
-  desk.receiveShadow = true;
-  scene.add(desk);
+  // Desk + cutting mat
+  scene.add(makeDesk());
+  const mat = makeMat("ABOU BAKAYOKO · TAPIS DE COUPE A1 · 1 CM");
+  mat.position.set(0, 0, 0.3);
+  scene.add(mat);
 
   // ─── Book ───
   const maxAniso = renderer.capabilities.getMaxAnisotropy();
@@ -370,9 +164,11 @@ export function createScene(container: HTMLElement, opts: SceneOptions = {}): Sc
   const spreads = L; // spread index 0..L
 
   const book = new THREE.Group();
+  book.position.y = MAT.h;
   scene.add(book);
 
-  const boardMat = new THREE.MeshStandardMaterial({ color: "#0e0e0e", roughness: 0.7 });
+  const boardMat = new THREE.MeshStandardMaterial({ color: "#8f8b83", roughness: 0.9 });
+  const clothMat = new THREE.MeshStandardMaterial({ color: "#0d0e0f", roughness: 0.75 });
   const blockMat = new THREE.MeshStandardMaterial({ color: "#e6e2d8", roughness: 0.95 });
   const pickables: THREE.Object3D[] = [];
 
@@ -400,7 +196,7 @@ export function createScene(container: HTMLElement, opts: SceneOptions = {}): Sc
   book.add(blockR, blockL);
 
   // spine
-  const spine = new THREE.Mesh(new THREE.BoxGeometry(CT, 1, HC).translate(-CT / 2, 0.5, 0), boardMat);
+  const spine = new THREE.Mesh(new THREE.BoxGeometry(CT, 1, HC).translate(-CT / 2, 0.5, 0), clothMat);
   spine.castShadow = true;
   book.add(spine);
 
@@ -449,19 +245,26 @@ export function createScene(container: HTMLElement, opts: SceneOptions = {}): Sc
     leaves.push({ theta: 0, tween: null, dir: 1, drawn: -1, geom, front, back });
   }
 
-  // ─── Props ───
-  const coffee = makeCoffee();
-  coffee.position.set(1.9, 0, -0.78);
-  coffee.rotation.y = -0.7;
-  const plant = makeSucculent();
-  plant.position.set(-2.15, 0, -0.65);
-  const pencil = makePencil();
-  pencil.position.set(-0.35, 0.0145, 0.9);
-  pencil.rotation.y = -0.12;
-  const cards = makeCards(pages.card);
-  cards.position.set(2.0, 0, 0.72);
-  cards.rotation.y = -0.22;
-  scene.add(coffee, plant, pencil, cards);
+  // ─── Props (drafting table) ───
+  const model = makeStudyModel();
+  model.position.set(-2.75, 0, -0.35);
+  model.rotation.y = 0.12;
+  const pencil = makeClutchPencil();
+  pencil.position.set(-2.55, 0, 0.75);
+  pencil.rotation.y = 0.32;
+  const rule = makeRule();
+  rule.position.set(-2.35, 0, 1.3);
+  rule.rotation.y = 0.42;
+  const square = makeSetSquare();
+  square.position.set(2.0, MAT.h, 1.3);
+  square.rotation.y = 0.35;
+  const mug = makeMug();
+  mug.position.set(2.75, 0, -0.55);
+  mug.rotation.y = -0.6;
+  const roll = makeTracingRoll();
+  roll.position.set(1.75, 0, -1.75);
+  roll.rotation.y = 0.08;
+  scene.add(model, pencil, rule, square, mug, roll);
 
   // ─── State ───
   let current = 0; // number of turned leaves
@@ -475,12 +278,16 @@ export function createScene(container: HTMLElement, opts: SceneOptions = {}): Sc
   const raycaster = new THREE.Raycaster();
   const dragPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.04);
   let hoverPage: Page | null = null;
+  let lift = 0;
+  let liftTarget = 0;
   const dur = opts.reducedMotion ? 0.35 : 1.0;
 
   const now = () => performance.now() / 1000;
 
   function tweenLeaf(i: number, to: number, delay = 0, d = dur) {
     const lf = leaves[i];
+    // start from the hover-lifted pose so the turn doesn't snap
+    if (i === current && lf.theta === 0 && !lf.tween) lf.theta = lift;
     lf.dir = to > lf.theta ? 1 : -1;
     const dist = Math.abs(to - lf.theta) / Math.PI;
     lf.tween = { from: lf.theta, to, t0: now() + delay, dur: Math.max(0.25, d * Math.max(dist, 0.4)) };
@@ -600,6 +407,17 @@ export function createScene(container: HTMLElement, opts: SceneOptions = {}): Sc
     }
     const hit = pick();
     canvas.style.cursor = hit ? "pointer" : "default";
+    // lift the sheet that would turn next
+    let wantLift = false;
+    if (hit && current < L) {
+      if (current === 0) wantLift = true;
+      else {
+        const bx = bookX();
+        const r = canvas.getBoundingClientRect();
+        wantLift = isPortrait() ? focus === 1 && e.clientX - r.left > r.width / 2 : bx !== null && bx > 0;
+      }
+    }
+    liftTarget = wantLift && !opts.reducedMotion ? (current === 0 ? 0.1 : 0.16) : 0;
     const pu = hit ? pageUV(hit) : null;
     const pg = pu?.page.video ? pu.page : null;
     if (pg !== hoverPage) {
@@ -706,19 +524,21 @@ export function createScene(container: HTMLElement, opts: SceneOptions = {}): Sc
         lf.theta = lerp(lf.tween.from, lf.tween.to, easeInOut(k));
         if (k >= 1) lf.tween = null;
       }
-      const f = lf.theta / Math.PI;
+      // hover: the next sheet lifts a little at its edge
+      const th = i === current && !lf.tween && lf.theta === 0 && !dragging ? lift : lf.theta;
+      const f = th / Math.PI;
       if (i === 0) {
-        coverPivot.rotation.z = lf.theta;
-        coverPivot.position.y = lerp(CT + L * EPS + CT / 2, CT / 2, f) + Math.sin(lf.theta) * 0.02;
+        coverPivot.rotation.z = th;
+        coverPivot.position.y = lerp(CT + L * EPS + CT / 2, CT / 2, f) + Math.sin(th) * 0.02;
         continue;
       }
       rightCount += 1 - f;
       leftCount += f;
-      if (lf.theta !== lf.drawn) {
+      if (th !== lf.drawn) {
         const base = lerp(CT + (L - i) * EPS, CT + i * EPS, f);
-        deform(lf.geom!, lf.theta, 0.9 * lf.dir, base);
-        lf.drawn = lf.theta;
-        const moving = lf.theta > 0.01 && lf.theta < Math.PI - 0.01;
+        deform(lf.geom!, th, th === lift && lf.theta === 0 ? 2.2 : 0.9 * lf.dir, base);
+        lf.drawn = th;
+        const moving = th > 0.01 && th < Math.PI - 0.01;
         lf.front!.castShadow = moving;
         lf.back!.castShadow = moving;
       }
@@ -737,6 +557,8 @@ export function createScene(container: HTMLElement, opts: SceneOptions = {}): Sc
     const dt = Math.min(0.25, t - last);
     last = t;
 
+    lift += (liftTarget - lift) * (1 - Math.exp(-dt * 9));
+    if (Math.abs(lift - liftTarget) < 0.0005) lift = liftTarget;
     updateLeaves(t);
 
     // open/close progress: time-based so it is frame-rate independent
@@ -751,16 +573,17 @@ export function createScene(container: HTMLElement, opts: SceneOptions = {}): Sc
     const e = easeInOut(openT);
 
     book.position.x = lerp(-WC / 2, 0, e);
-    book.rotation.y = lerp(0.12, 0, e);
+    book.rotation.y = lerp(0.04, 0, e);
 
     // camera framing
     const portrait = camera.aspect < 1;
-    const closedTarget = portrait ? tmpA.set(0, 0, -0.55) : tmpA.set(-0.75, 0, 0.05);
+    // closed: overhead view of the whole drafting table, book low and centred
+    const closedTarget = portrait ? tmpA.set(0, 0, -0.95) : tmpA.set(0, 0, -0.95);
     const closedPos = framing(
       closedTarget,
-      new THREE.Vector3(0.12, 1, 0.95),
-      portrait ? 2.2 : 3.9,
-      portrait ? 2.8 : 2.0,
+      new THREE.Vector3(0, 1, 0.62),
+      portrait ? 2.3 : 6.6,
+      portrait ? 3.4 : 3.3,
       new THREE.Vector3(),
     );
     // on phones, frame a single page and slide between left and right

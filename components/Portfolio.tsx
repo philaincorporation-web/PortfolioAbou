@@ -66,72 +66,75 @@ export default function Portfolio() {
   const go = (n: number) => api.current?.goTo(n);
 
   return (
-    <main className="fixed inset-0 overflow-hidden bg-black text-[#F3F2EE] select-none">
+    <main
+      className={`fixed inset-0 overflow-hidden bg-[#D5D6D3] select-none transition-colors duration-700 ${
+        open ? "text-[#F3F2EE] [--ui:#F3F2EE]" : "text-[#111315] [--ui:#111315]"
+      }`}
+    >
       <div ref={mount} className="absolute inset-0" aria-hidden />
 
-      {/* vignette */}
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_55%_45%,transparent_35%,rgba(0,0,0,0.75)_100%)]" />
-
       {/* nav */}
-      <header className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between p-6 md:p-8">
+      <header className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between gap-4 p-6 md:px-14 md:py-8">
         <button
           onClick={() => go(0)}
-          className="pointer-events-auto font-display text-xl font-semibold tracking-tight"
+          className={`pointer-events-auto flex items-center gap-2 rounded-md font-sans text-xl font-medium tracking-tight transition-colors duration-700 md:text-2xl ${
+            open ? "-mx-3 -my-1.5 bg-[#26333A]/85 px-3 py-1.5 backdrop-blur" : ""
+          }`}
         >
-          {profile.firstName}
-          <sup className="ml-0.5 font-mono text-[10px] font-normal text-white/50">®</sup>
+          <span className="relative grid h-6 w-6 place-items-center rounded-full bg-[var(--ui)] transition-colors duration-700" aria-hidden>
+            <span className={`h-2.5 w-1 -rotate-[35deg] rounded-full ${open ? "bg-[#26333A]" : "bg-[#D5D6D3]"}`} />
+          </span>
+          {profile.firstName.toLowerCase()}
         </button>
-        <p className="hidden font-mono text-[11px] uppercase tracking-[0.14em] text-white/45 md:block">
-          {profile.role} — {profile.location}
-        </p>
-        <nav className="pointer-events-auto flex gap-5 font-mono text-[11px] uppercase tracking-[0.14em] text-white/60">
-          <button className="transition hover:text-white" onClick={() => go(SPREADS.about)}>
+        <nav className="pointer-events-auto flex items-center gap-5 font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--ui)]/60">
+          <button className="hidden transition hover:text-[var(--ui)] sm:inline" onClick={() => go(SPREADS.about)}>
             Projets
           </button>
-          <button className="hidden transition hover:text-white sm:inline" onClick={() => go(SPREADS.parcours)}>
+          <button className="hidden transition hover:text-[var(--ui)] md:inline" onClick={() => go(SPREADS.parcours)}>
             Parcours
           </button>
-          <Link className="text-[#ffd29a]/80 transition hover:text-[#ffd29a]" href="/galerie">
+          <Link className="text-[#E2472B] transition hover:text-[var(--ui)]" href="/galerie">
             Galerie
           </Link>
-          <button className="transition hover:text-white" onClick={() => go(LAST)}>
-            Contact
+          <button
+            onClick={() => go(LAST)}
+            className="rounded-md bg-[#111315] px-4 py-2.5 font-sans text-sm normal-case tracking-normal text-[#F3F2EE] transition hover:bg-black md:px-6 md:py-3 md:text-base"
+          >
+            Me contacter
           </button>
         </nav>
       </header>
 
       {/* hero headline — steps aside when the book opens */}
       <section
-        className={`pointer-events-none absolute left-6 top-24 max-w-[22rem] transition-all duration-700 ease-out md:left-8 md:top-auto md:bottom-[16%] md:max-w-xl ${
+        className={`pointer-events-none absolute left-6 top-24 max-w-[22rem] transition-all duration-700 ease-out md:left-14 md:top-[22%] md:max-w-2xl ${
           open ? "-translate-x-10 opacity-0 blur-sm" : "translate-x-0 opacity-100"
         }`}
       >
-        <p className="mb-5 font-mono text-[11px] uppercase tracking-[0.14em] text-white/45">
-          Portfolio · {projects.length} projets choisis
-        </p>
-        <h1 className="font-display text-4xl font-semibold leading-[1.02] tracking-[-0.03em] md:text-6xl">
+        <h1 className="font-display text-4xl font-medium leading-[1.02] tracking-[-0.035em] md:text-[4.2rem]">
           {profile.headline}
         </h1>
-        <p className="mt-6 font-mono text-[11px] uppercase tracking-[0.14em] text-[#ffd29a]/80">
-          Cliquez sur le livre pour l&apos;ouvrir →
+        <p className="mt-6 font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--ui)]/55 md:text-xs">
+          <span className="md:hidden">Touchez le livre pour l&apos;ouvrir</span>
+          <span className="hidden md:inline">Cliquez une page pour la tourner / survolez pour la voir bouger</span>
         </p>
       </section>
 
       {/* bottom bar */}
-      <footer className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-6 font-mono text-[11px] uppercase tracking-[0.14em] text-white/50 md:p-8">
+      <footer className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between gap-4 p-6 font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--ui)]/55 md:px-14 md:py-8">
         <span className="min-w-0 truncate">{spreadLabel(spread)}</span>
         <div
           className={`pointer-events-auto flex items-center gap-4 transition-opacity duration-500 ${
             open ? "opacity-100" : "opacity-0"
           }`}
         >
-          <button aria-label="Page précédente" className="hover:text-white" onClick={() => api.current?.prev()}>
+          <button aria-label="Page précédente" className="hover:text-[var(--ui)]" onClick={() => api.current?.prev()}>
             ←
           </button>
-          <span className="tabular-nums text-white/80">
+          <span className="tabular-nums text-[var(--ui)]/85">
             {String(spread).padStart(2, "0")} / {String(LAST).padStart(2, "0")}
           </span>
-          <button aria-label="Page suivante" className="hover:text-white" onClick={() => api.current?.next()}>
+          <button aria-label="Page suivante" className="hover:text-[var(--ui)]" onClick={() => api.current?.next()}>
             →
           </button>
         </div>
@@ -146,7 +149,7 @@ export default function Portfolio() {
       >
         <a
           href={`mailto:${profile.email}`}
-          className="rounded-full bg-[#F3F2EE] px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.14em] text-black transition hover:bg-white"
+          className="rounded-md bg-[#F3F2EE] px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.12em] text-[#111315] transition hover:bg-white"
         >
           Écrire un email
         </a>
@@ -156,7 +159,7 @@ export default function Portfolio() {
             href={s.href}
             target="_blank"
             rel="noopener noreferrer"
-            className="rounded-full border border-white/20 px-4 py-2.5 font-mono text-[11px] uppercase tracking-[0.14em] text-white/70 transition hover:border-white/50 hover:text-white"
+            className="rounded-md border border-[#F3F2EE]/30 px-4 py-2.5 font-mono text-[11px] uppercase tracking-[0.12em] text-[#F3F2EE]/80 transition hover:border-[#F3F2EE] hover:text-[#F3F2EE]"
           >
             {s.label}
           </a>
@@ -176,7 +179,7 @@ export default function Portfolio() {
             target="_blank"
             rel="noopener noreferrer"
             tabIndex={spread === SPREADS.project(i) ? 0 : -1}
-            className={`rounded-full bg-[#F3F2EE] px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.14em] text-black transition hover:bg-white ${
+            className={`rounded-md bg-[#F3F2EE] px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.12em] text-[#111315] transition hover:bg-white ${
               spread === SPREADS.project(i) ? "pointer-events-auto" : ""
             }`}
           >
@@ -188,7 +191,7 @@ export default function Portfolio() {
       {/* phones: readable version of the current spread */}
       <button
         onClick={() => setReading(true)}
-        className={`absolute bottom-16 left-6 z-10 rounded-full border border-white/25 bg-black/40 px-4 py-2.5 font-mono text-[11px] uppercase tracking-[0.14em] text-white/85 backdrop-blur transition-opacity duration-500 md:hidden ${
+        className={`absolute bottom-16 left-6 z-10 rounded-md border border-[#111315]/25 bg-[#D5D6D3]/70 px-4 py-2.5 font-mono text-[11px] uppercase tracking-[0.12em] text-[#111315] backdrop-blur transition-opacity duration-500 md:hidden ${
           open && !reading ? "opacity-100" : "pointer-events-none opacity-0"
         }`}
       >
@@ -221,11 +224,11 @@ export default function Portfolio() {
 
       {/* loader */}
       <div
-        className={`pointer-events-none absolute inset-0 flex items-center justify-center bg-black transition-opacity duration-1000 ${
+        className={`pointer-events-none absolute inset-0 flex items-center justify-center bg-[#D5D6D3] transition-opacity duration-1000 ${
           ready ? "opacity-0" : "opacity-100"
         }`}
       >
-        <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-white/40">Allumage de la lampe…</span>
+        <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#111315]/45">Préparation de la table…</span>
       </div>
     </main>
   );
