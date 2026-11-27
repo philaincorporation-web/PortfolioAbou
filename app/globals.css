@@ -1,26 +1,85 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: var(--font-inter);
+  --font-display: var(--font-inter-tight);
+  --font-mono: var(--font-jetbrains);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
+html,
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: #000;
+  color: #f3f2ee;
+  font-family: var(--font-inter), system-ui, sans-serif;
+}
+
+/* ─── Galerie « excursion dans le temps » ─── */
+.gallery {
+  --ink: #0f0b08;
+  --paper: #fbf8ee;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  font-family: var(--font-geist), system-ui, sans-serif;
+  font-weight: 300;
+}
+.gallery .g-title {
+  font-family: var(--font-serif), "Cormorant Garamond", Georgia, serif;
+  font-weight: 400;
+  line-height: 0.95;
+  letter-spacing: 0.01em;
+  text-shadow: 0 2px 30px rgba(15, 11, 8, 0.6);
+}
+.gallery .g-label {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(251, 248, 238, 0.6);
+}
+.gallery .g-body {
+  font-size: clamp(15px, 1.15vw, 18px);
+  line-height: 1.5;
+  color: rgba(251, 248, 238, 0.82);
+  text-shadow: 0 1px 16px rgba(15, 11, 8, 0.8);
+}
+.gallery .fig {
+  transform: translateY(var(--y, 0)) scale(var(--s, 1));
+  will-change: transform, opacity;
+}
+/* gilded museum frame */
+.gallery .frame {
+  padding: clamp(9px, 1.1vw, 16px);
+  background: linear-gradient(
+    135deg,
+    #6b4c17 0%,
+    #e7c56a 18%,
+    #8a6522 36%,
+    #f2d88b 52%,
+    #7a5a1c 70%,
+    #d2ab52 86%,
+    #6b4c17 100%
+  );
+  box-shadow:
+    0 40px 90px rgba(0, 0, 0, 0.65),
+    0 0 0 1px rgba(0, 0, 0, 0.5),
+    inset 0 0 0 1px rgba(255, 240, 200, 0.35);
+}
+.gallery .frame-inner {
+  padding: clamp(6px, 0.8vw, 12px);
+  background: #17110b;
+  box-shadow: inset 0 0 18px rgba(0, 0, 0, 0.9);
+}
+.gallery .g-btn {
+  border: 1px solid rgba(251, 248, 238, 0.35);
+  padding: 0.7rem 1.2rem;
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: all 0.4s var(--ease);
+}
+.gallery .g-btn:hover {
+  border-color: var(--paper);
+}
+.gallery .g-btn-solid {
+  background: var(--paper);
+  color: var(--ink);
+  border-color: var(--paper);
 }
