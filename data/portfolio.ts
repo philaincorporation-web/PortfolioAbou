@@ -35,7 +35,7 @@ export const profile = {
   email: "aboub8240@gmail.com",
   phone: "+241 60 04 63 54",
   socials: [
-    { label: "LinkedIn", href: "https://www.linkedin.com/search/results/people/?keywords=Abou%20Bakayoko" },
+    { label: "LinkedIn", href: "https://www.linkedin.com/in/abou-bakayoko-b4426b214" },
     { label: "TikTok", href: "https://www.tiktok.com/@aboubakayoko446" },
   ],
 };
