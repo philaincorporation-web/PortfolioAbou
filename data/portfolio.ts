@@ -21,7 +21,22 @@ export type Project = {
   video?: string;
 };
 
-export const profile = {
+import type { IconName } from "./icons";
+
+export const profile: {
+  name: string;
+  firstName: string;
+  role: string;
+  location: string;
+  photo: string;
+  headline: string;
+  about: string;
+  disciplines: string;
+  availability: string;
+  email: string;
+  phone: string;
+  socials: { label: string; icon: IconName; href: string }[];
+} = {
   name: "Abou Bakayoko",
   firstName: "Abou",
   role: "Gestion des organisations · Web design",
@@ -35,8 +50,9 @@ export const profile = {
   email: "aboub8240@gmail.com",
   phone: "+241 60 04 63 54",
   socials: [
-    { label: "LinkedIn", href: "https://www.linkedin.com/in/abou-bakayoko-b4426b214" },
-    { label: "TikTok", href: "https://www.tiktok.com/@aboubakayoko446" },
+    { label: "LinkedIn", icon: "linkedin", href: "https://www.linkedin.com/in/abou-bakayoko-b4426b214" },
+    { label: "TikTok", icon: "tiktok", href: "https://www.tiktok.com/@aboubakayoko446" },
+    { label: "Instagram", icon: "instagram", href: "https://www.instagram.com/boub9572" },
   ],
 };
 

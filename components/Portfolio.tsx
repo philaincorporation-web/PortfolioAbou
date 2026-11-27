@@ -4,6 +4,9 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import type { SceneAPI } from "@/lib/scene";
 import ReadingSheet from "@/components/ReadingSheet";
+import Icon from "@/components/Icon";
+import TextMotion from "@/components/TextMotion";
+import { PwaInstall } from "@/components/Pwa";
 import { profile, projects, SPREADS } from "@/data/portfolio";
 
 const LAST = SPREADS.contact;
@@ -111,9 +114,13 @@ export default function Portfolio() {
           open ? "-translate-x-10 opacity-0 blur-sm" : "translate-x-0 opacity-100"
         }`}
       >
-        <h1 className="font-display text-4xl font-medium leading-[1.02] tracking-[-0.035em] md:text-[4.2rem]">
-          {profile.headline}
-        </h1>
+        <TextMotion
+          as="h1"
+          text={profile.headline}
+          replayKey={open}
+          start={ready}
+          className="font-display text-4xl font-medium leading-none tracking-[-0.03em] md:text-[4.6rem]"
+        />
         <p className="mt-6 font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--ui)]/55 md:text-xs">
           <span className="md:hidden">Touchez le livre pour l&apos;ouvrir</span>
           <span className="hidden md:inline">Cliquez une page pour la tourner / survolez pour la voir bouger</span>
@@ -149,8 +156,9 @@ export default function Portfolio() {
       >
         <a
           href={`mailto:${profile.email}`}
-          className="rounded-md bg-[#F3F2EE] px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.12em] text-[#111315] transition hover:bg-white"
+          className="flex items-center gap-2 rounded-md bg-[#F3F2EE] px-5 py-2.5 font-mono text-[11px] uppercase tracking-[0.12em] text-[#111315] transition hover:bg-white"
         >
+          <Icon name="email" />
           Écrire un email
         </a>
         {profile.socials.map((s) => (
@@ -159,8 +167,9 @@ export default function Portfolio() {
             href={s.href}
             target="_blank"
             rel="noopener noreferrer"
-            className="rounded-md border border-[#F3F2EE]/30 px-4 py-2.5 font-mono text-[11px] uppercase tracking-[0.12em] text-[#F3F2EE]/80 transition hover:border-[#F3F2EE] hover:text-[#F3F2EE]"
+            className="flex items-center gap-2 rounded-md border border-[#F3F2EE]/30 px-4 py-2.5 font-mono text-[11px] uppercase tracking-[0.12em] text-[#F3F2EE]/80 transition hover:border-[#F3F2EE] hover:text-[#F3F2EE]"
           >
+            <Icon name={s.icon} />
             {s.label}
           </a>
         ))}
@@ -206,6 +215,9 @@ export default function Portfolio() {
           go(n);
         }}
       />
+
+      {/* PWA: install button (closed book only) */}
+      <PwaInstall visible={ready && !open} />
 
       {/* accessible content for screen readers / SEO */}
       <div className="sr-only">

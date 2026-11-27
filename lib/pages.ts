@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { ICONS, type IconName } from "@/data/icons";
 import { cv, host, profile, projects, SPREADS, type Project } from "@/data/portfolio";
 
 export const PAPER = "#F3F2EE";
@@ -12,7 +13,7 @@ export function readFonts(): Fonts {
   const cs = getComputedStyle(document.documentElement);
   const v = (name: string, fb: string) => cs.getPropertyValue(name).trim() || fb;
   fontCache = {
-    display: v("--font-inter-tight", "sans-serif"),
+    display: v("--font-instrument", "sans-serif"),
     sans: v("--font-inter", "sans-serif"),
     mono: v("--font-jetbrains", "monospace"),
   };
@@ -136,6 +137,16 @@ function fitFont(ctx: CanvasRenderingContext2D, text: string, weight: number, si
   ctx.font = `${weight} ${size}px ${family}`;
   const m = ctx.measureText(text).width;
   if (m > maxW) ctx.font = `${weight} ${Math.floor((size * maxW) / m)}px ${family}`;
+}
+
+/** Draw a 24x24 SVG icon path at (x, y) with the given size. */
+function drawIcon(ctx: CanvasRenderingContext2D, name: IconName, x: number, y: number, size: number, color: string) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(size / 24, size / 24);
+  ctx.fillStyle = color;
+  ctx.fill(new Path2D(ICONS[name]));
+  ctx.restore();
 }
 
 const pad = (n: number) => String(n).padStart(2, "0");
@@ -501,28 +512,40 @@ function drawContact(ctx: CanvasRenderingContext2D, w: number, h: number, page: 
   ctx.font = `400 30px ${f.sans}`;
   ctx.fillText("Un projet, une idée, une question ? Écris-moi.", 110, 500);
 
+  // email
+  drawIcon(ctx, "email", 110, 574, 40, INK);
   ctx.fillStyle = INK;
   ctx.font = `500 44px ${f.display}`;
-  ctx.fillText(profile.email, 110, 610);
+  ctx.fillText(profile.email, 170, 610);
   const ew = ctx.measureText(profile.email).width;
-  ctx.fillRect(110, 626, ew, 3);
-  page.hits.push({ x: 90, y: 560, w: ew + 40, h: 90, url: `mailto:${profile.email}` });
+  ctx.fillRect(170, 626, ew, 3);
+  page.hits.push({ x: 90, y: 560, w: ew + 100, h: 90, url: `mailto:${profile.email}` });
 
+  // phone
+  drawIcon(ctx, "phone", 114, 672, 32, INK);
+  ctx.fillStyle = INK;
   ctx.font = `500 30px ${f.display}`;
-  ctx.fillText(profile.phone, 110, 700);
+  ctx.fillText(profile.phone, 170, 700);
   const phw = ctx.measureText(profile.phone).width;
-  label(ctx, "Téléphone / WhatsApp", 110 + phw + 28, 696);
-  page.hits.push({ x: 90, y: 660, w: phw + 40, h: 60, url: `tel:${profile.phone.replace(/\s/g, "")}` });
+  label(ctx, "Téléphone / WhatsApp", 170 + phw + 28, 696);
+  page.hits.push({ x: 90, y: 660, w: phw + 100, h: 60, url: `tel:${profile.phone.replace(/\s/g, "")}` });
 
+  // social networks: logo tile + name
   let x = 110;
-  ctx.font = `500 18px ${f.mono}`;
+  const sy = h - 170;
   for (const s of profile.socials) {
+    ctx.fillStyle = INK;
+    ctx.beginPath();
+    ctx.roundRect(x, sy, 56, 56, 12);
+    ctx.fill();
+    drawIcon(ctx, s.icon, x + 14, sy + 14, 28, PAPER);
+    ctx.font = `600 24px ${f.display}`;
+    ctx.fillStyle = INK;
     const t = s.label + " ↗";
-    label(ctx, t, x, h - 125, INK);
-    ctx.font = `500 18px ${f.mono}`;
-    const tw = ctx.measureText(t.toUpperCase()).width;
-    page.hits.push({ x: x - 15, y: h - 160, w: tw + 30, h: 55, url: s.href });
-    x += tw + 60;
+    ctx.fillText(t, x + 72, sy + 37);
+    const tw = ctx.measureText(t).width;
+    page.hits.push({ x: x - 10, y: sy - 10, w: tw + 92, h: 76, url: s.href });
+    x += tw + 120;
   }
   folio(ctx, w, h, "left", pad(projects.length * 2 + 4));
 }

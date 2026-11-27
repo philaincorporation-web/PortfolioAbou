@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { scenes } from "@/data/gallery";
 import { profile } from "@/data/portfolio";
+import Icon from "@/components/Icon";
 
 const N = scenes.length;
 const SCENE_VH = 130; // scroll length per scene
@@ -211,6 +212,20 @@ export default function Gallery() {
               <button onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} className="g-btn">
                 Revoir
               </button>
+            </div>
+            <div className="flex gap-5 text-[#fbf8ee]/70">
+              {profile.socials.map((s) => (
+                <a
+                  key={s.label}
+                  href={s.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={s.label}
+                  className="transition hover:text-[#fbf8ee]"
+                >
+                  <Icon name={s.icon} className="h-5 w-5" />
+                </a>
+              ))}
             </div>
           </div>
 

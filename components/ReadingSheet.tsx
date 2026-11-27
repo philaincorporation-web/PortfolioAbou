@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { cv, host, profile, projects, SPREADS } from "@/data/portfolio";
+import Icon from "@/components/Icon";
 
 type Props = {
   spread: number;
@@ -195,10 +196,12 @@ export default function ReadingSheet({ spread, open, onClose, onGo }: Props) {
             <p className={label}>Contact</p>
             <h2 className="font-display text-4xl font-semibold leading-none tracking-tight">Travaillons ensemble.</h2>
             <p className="text-[15px] text-black/70">Un projet, une idée, une question ? Écris-moi.</p>
-            <a href={`mailto:${profile.email}`} className="block font-display text-xl underline underline-offset-4">
+            <a href={`mailto:${profile.email}`} className="flex items-center gap-3 font-display text-xl underline underline-offset-4">
+              <Icon name="email" className="h-5 w-5 shrink-0" />
               {profile.email}
             </a>
-            <a href={`tel:${profile.phone.replace(/\s/g, "")}`} className="block font-display text-lg">
+            <a href={`tel:${profile.phone.replace(/\s/g, "")}`} className="flex items-center gap-3 font-display text-lg">
+              <Icon name="phone" className="h-5 w-5 shrink-0" />
               {profile.phone}
             </a>
             <div className="flex flex-wrap gap-2">
@@ -208,8 +211,9 @@ export default function ReadingSheet({ spread, open, onClose, onGo }: Props) {
                   href={s.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="rounded-full border border-black/20 px-4 py-2 font-mono text-[11px] uppercase"
+                  className="flex items-center gap-2 rounded-full border border-black/20 px-4 py-2 font-mono text-[11px] uppercase"
                 >
+                  <Icon name={s.icon} />
                   {s.label} ↗
                 </a>
               ))}
